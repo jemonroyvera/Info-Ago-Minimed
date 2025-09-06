@@ -1,0 +1,607 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Pacientes AXA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- CSS Integrado -->
+    <style>
+        :root {
+            --primary-color: #00529B;
+            --secondary-color: #00A3E0;
+            --background-color: #f4f7f9;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --light-gray: #e9ecef;
+            --shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--card-background);
+            color: var(--primary-color);
+            padding: 1.5rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .header-logo {
+            max-height: 70px;
+            border-radius: 8px;
+        }
+
+        .header-text {
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-background);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .stat-card h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+
+        .pathology-summary {
+            background: var(--card-background);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .pathology-summary h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .pathology-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .pathology-item {
+            padding: 1rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        .pathology-item h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .pathology-item p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--light-gray);
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        #patient-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #777;
+            padding: 2rem;
+        }
+
+        .patient-card {
+            background: var(--card-background);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .patient-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .patient-card-header {
+            background-color: var(--light-gray);
+            padding: 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .patient-card-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+
+        .patient-card-header > span {
+            font-size: 1rem;
+            color: #666;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stay-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #333;
+        }
+
+        .stay-details span {
+            background-color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .stay-details .days-stay {
+            font-weight: 700;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            background-color: #e6f3ff;
+        }
+
+
+        .patient-card-body {
+            padding: 1rem;
+            flex-grow: 1;
+        }
+
+        .patient-card-body h4 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 0.5rem;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .patient-card-body p, .patient-card-body ul {
+            margin-bottom: 1rem;
+        }
+
+        .patient-card-body strong {
+            color: #555;
+        }
+
+        .patient-card-body ul {
+            padding-left: 1.2rem;
+            margin-top: 0.5rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-notes {
+            background: var(--card-background);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-top: 3rem;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .summary-notes h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .summary-notes p {
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .summary-notes ul {
+            list-style-type: none;
+            padding: 0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .summary-notes li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .summary-notes li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            background-color: #333;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .header-text {
+                text-align: center;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="https://minimedpanama.com/wp-content/uploads/2024/01/logo-minimed-697x556px_Mesa-de-trabajo-1.png" alt="Logo MiniMed" class="header-logo">
+        <div class="header-text">
+            <h1>📊 Dashboard de Pacientes AXA (Julio–Agosto 2025)</h1>
+            <p>Análisis de Casos y Recomendaciones de Agile Care Consulting</p>
+        </div>
+    </header>
+
+    <main>
+        <!-- Sección de Estadísticas Principales -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Pacientes Analizados</h3>
+                <p>15</p>
+            </div>
+            <div class="stat-card">
+                <h3>Promedio de Edad</h3>
+                <p>~85 años</p>
+            </div>
+            <div class="stat-card">
+                <h3>Género</h3>
+                <p>80% Mujeres / 20% Hombres</p>
+            </div>
+             <div class="stat-card">
+                <h3>Rango de Edad</h3>
+                <p>54 - 101 años</p>
+            </div>
+        </section>
+
+        <!-- Sección de Patologías Predominantes -->
+        <section class="pathology-summary">
+            <h2>🩺 Patologías Predominantes</h2>
+            <div class="pathology-grid">
+                <div class="pathology-item">
+                    <h3>❤️ Cardiovasculares / Hipertensivas (4 casos)</h3>
+                    <p>Incluye emergencia hipertensiva, ECV isquémico, enfermedad arterial periférica y epistaxis severa en contexto vascular.</p>
+                </div>
+                <div class="pathology-item">
+                    <h3>🫁 Infecciosas / Respiratorias (3 casos)</h3>
+                    <p>Neumonía (adquirida y nosocomial), sepsis de origen pulmonar y disnea por complicaciones.</p>
+                </div>
+                <div class="pathology-item">
+                    <h3>🩸 Oncológicos / Hematológicos (3 casos)</h3>
+                    <p>Anemia falciforme, cáncer de mama en quimioterapia y anemia severa con sangrado digestivo.</p>
+                </div>
+                <div class="pathology-item">
+                    <h3>🩹 Úlceras y Complicaciones Crónicas (2 casos)</h3>
+                    <p>Úlcera por presión grado 4 y úlceras en miembros inferiores por insuficiencia arterial.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Búsqueda -->
+        <section class="search-container">
+            <input type="text" id="searchInput" placeholder="Buscar por nombre, diagnóstico, médico...">
+        </section>
+
+        <!-- Contenedor para las Tarjetas de Pacientes -->
+        <section id="patient-cards-container">
+            <!-- Las tarjetas de pacientes se generarán aquí con JavaScript -->
+        </section>
+
+        <section class="summary-notes">
+            <h2>Oportunidades de Mejora y Recomendaciones Estratégicas</h2>
+            <p>📌 Este documento consolida las Oportunidades de Mejora y Recomendaciones Estratégicas que puede aportar Agile Care Consulting para los principales pacientes atendidos bajo cobertura AXA, con enfoque en:</p>
+            <ul>
+                <li>Egresos tempranos y hospitalización en casa.</li>
+                <li>Optimización de uso de antibióticos e interconsultas.</li>
+                <li>Prevención de complicaciones y mejor comunicación con familiares.</li>
+                <li>Integración de cuidados paliativos y geriatría en pacientes frágiles.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Generado dinámicamente. Agile Care Consulting.</p>
+    </footer>
+
+    <!-- JavaScript Integrado -->
+    <script>
+        // Datos de los pacientes
+        const patientsData = [
+            {
+                nombre: "Jasmina Moreno", edad: 54, emoji: "👩",
+                ingreso: "22-07-25", alta: "2025-08-21", medico: "Dr. Rafael Aparicio",
+                diagnostico: "Anemia falciforme + bacteriemia urinaria por Klebsiella pneumoniae.",
+                evolucion: "Complicaciones: artritis séptica de rodilla, TVP proximal, hallazgos óseos sugestivos de osteomielitis, colelitiasis. Procedimientos: múltiples transfusiones de GRE, aféresis plaquetaria, artrotomías y lavados quirúrgicos de rodilla (5, 7, 10, 12, 14 y 19-8). Dispositivos: CVC, PICC, catéter epidural, sonda urinaria.",
+                recomendaciones: ["Tomar hemocultivos desde el ingreso y ajustar dosis antimicrobianas de forma temprana.","Seguir indicaciones de infectología y mantener Meropenem según sensibilidad.","Requiere antibióticos IV prolongados y lavados quirúrgicos programados.","Evitar ayunos prolongados y retrasos en quirófano.","Mejorar gestión de hemoderivados.","Reevaluar antihipertensivos en contexto de sepsis postquirúrgica."]
+            },
+            {
+                nombre: "Beatriz Helena Chang Moreno", edad: 92, emoji: "👵",
+                ingreso: "05-08-25", alta: "2025-08-26", medico: "Dr. Gerson Goti",
+                diagnostico: "Emergencia hipertensiva (ECV isquémico) + ERC reagudizada.",
+                evolucion: "Urocultivo positivo para E. coli. Hospitalización prolongada, pasó por UCI, sala y semi intensivo; recibió antibióticos, control glicémico, fisioterapia y soporte nutricional.",
+                recomendaciones: ["Realizar paracentesis temprana ante ascitis para descartar peritonitis bacteriana espontánea.","Evitar esquemas antibióticos de baja cobertura hospitalaria.","Considerar albúmina 1 g/kg por 48h en contexto de lesión renal aguda.","Garantizar interconsulta oportuna de gastroenterología.","Evaluar criterios para egreso oportuno."]
+            },
+            {
+                nombre: "Valentina Hernández", edad: 87, emoji: "👵",
+                ingreso: "20-07-25", alta: "2025-08-06", medico: "Dra. Clarissa Botello",
+                diagnostico: "Neumonía nosocomial + insuficiencia cardiaca con FEVI reducida (18%).",
+                evolucion: "Comorbilidades: miocardiopatía dilatada, enfermedad coronaria aterosclerótica. Estado crítico con oxígeno, nebulizaciones, CVC, cuidados paliativos en curso.",
+                recomendaciones: ["Iniciar contacto con cuidados paliativos y familia para transición temprana.","Defnir paquete de servicios domiciliarios: enfermería, terapia, oxígeno."]
+            },
+            {
+                nombre: "Oderay González Ruíz", edad: 73, emoji: "👵",
+                ingreso: "28-07-25", alta: "2025-08-05", medico: "Dra. Clarissa Botello",
+                diagnostico: "Gastroenteritis aguda por E. coli + Rotavirus.",
+                evolucion: "Comorbilidades: cáncer de mama en quimioterapia, ICC crónica, ITU recurrente. Manejo con dieta astringente, líquidos IV, fisioterapia; estado estable.",
+                recomendaciones: ["Considerar egreso anticipado al completar antibióticos IV (4 de agosto).","Candidata ideal para hospitalización en casa (líquidos y antibióticos IV)."]
+            },
+            {
+                nombre: "Alicia Russo Beitia Ibáñez", edad: 99, emoji: "👵",
+                ingreso: "06-08-25", alta: "2025-09-02", medico: "Dr. Gerson Goti",
+                diagnostico: "Disnea por efusión pleural maligna.",
+                evolucion: "Nota: Tuvo varios ingresos. Procedimientos: Toracocentesis (7-8). Manejo paliativo, líquidos IV, oxigenoterapia.",
+                recomendaciones: ["Definir manejo como paliativa exclusiva, con equipo paliativo, oncología y familia.","Manejo ambulatorio con toracocentesis oportuna, evitando hospitalización innecesaria.","Coordinar con radiología intervencionista/neumología desde urgencias para drenaje.","Evitar CT de tórax si no cambia la conducta terapéutica en contexto paliativo.","Fortalecer redes de cuidados paliativos y hospitalización domiciliaria."]
+            },
+            {
+                nombre: "Modesta Velásquez Jiménez", edad: 101, emoji: "👵",
+                ingreso: "06-08-25", alta: "2025-08-08", medico: "Dr. Gerson Goti",
+                diagnostico: "Trauma craneoencefálico.",
+                evolucion: "Vigilancia 24–48h, EEG pendiente, condición estable.",
+                recomendaciones: ["Manejo inicial hospitalario adecuado.","Reforzar prevención de caídas en paciente frágil."]
+            },
+            {
+                nombre: "James Alian Archibold Marshall", edad: 78, emoji: "👴",
+                ingreso: "06-08-25", alta: "2025-08-08", medico: "Dr. Gerson Goti",
+                diagnostico: "Accidente cerebrovascular isquémico transitorio.",
+                evolucion: "Manejo oportuno, vigilancia 24–48h, condición estable.",
+                recomendaciones: ["Seguimiento ambulatorio con geriatría.","Interconsulta con nutrición.","Continuar fisioterapia para prevención de secuelas."]
+            },
+            {
+                nombre: "María Valencia de Bermúdez", edad: 101, emoji: "👵",
+                ingreso: "11-08-25", alta: "2025-08-15", medico: "Dr. Gerson Goti",
+                diagnostico: "Trauma lumbo-sacro con fractura L1.",
+                evolucion: "Procedimientos: Radiofrecuencia lumbar (14-8). Reposo absoluto, dieta blanda, plan de fisioterapia.",
+                recomendaciones: ["El médico tratante debe explicar plan y tratamiento directamente a la familia.","Seguimiento ambulatorio con geriatría.","Fisioterapia ambulatoria."]
+            },
+            {
+                nombre: "Lilica Dawner", edad: 89, emoji: "👵",
+                ingreso: "12-08-25", alta: "2025-08-17", medico: "Dr. Kamal Thorne",
+                diagnostico: "Aneurisma femoral izquierdo.",
+                evolucion: "Procedimientos: Reparación vascular (12-8), reintervención por hematoma (15-8). Reposo absoluto, transfusión, vigilancia estable.",
+                recomendaciones: ["Solicitar paraclínicos adicionales (gasometría, lactato, función renal) antes de reintervención.","Considerar tromboelastograma para guiar reposición de hemoderivados.","Mejorar comunicación con familiares explicando riesgos/beneficios de procedimientos.","Reconsiderar reintervención si no hay descenso de Hb ni inestabilidad hemodinámica."]
+            },
+            {
+                nombre: "Rosina Vergara Ruiz", edad: 83, emoji: "👵",
+                ingreso: "18-08-25", alta: "2025-08-28", medico: "Dra. Leslie Espinosa",
+                diagnostico: "Anemia y pérdida de peso.",
+                evolucion: "Procedimientos: Endoscopia, colonoscopia, arteriografía con embolización. Múltiples transfusiones, Hb fluctuante entre 4.5–10 g/dl.",
+                recomendaciones: ["Identificar precozmente sangrado digestivo alto como urgencia médica.","Documentar hallazgos clínicos con precisión.","Ser prudentes con antihipertensivos en contexto de sangrado.","Seguir guías transfusionales (transfundir con Hb ≤7 g/dl).","Reevaluar necesidad de interconsulta a nefrología."]
+            },
+            {
+                nombre: "Angélica Rosa Hammond Rudder", edad: 80, emoji: "👵",
+                ingreso: "17-08-25", alta: "2025-09-05", medico: "Dr. Gerson Goti",
+                diagnostico: "Neumonía adquirida → Sepsis pulmonar, con EPOC e HTA.",
+                evolucion: "Procedimientos: TACs de tórax, broncoscopía (27-8), BAL positivo para Enterococcus faecalis. Antibióticos IV (incluyendo Zinforo), oxigenoterapia, fisioterapia respiratoria.",
+                recomendaciones: ["Priorizar infectología para ajuste antimicrobiano.","Incluir geriatría en el manejo integral.","Evitar estudios de tórax repetidos sin indicación clínica clara.","No retrasar broncoscopía solicitada.","Ampliar cobertura antimicrobiana contra Pseudomona, descartar TB/neoplasia."]
+            },
+            {
+                nombre: "Joseph Higgs Peters", edad: 87, emoji: "👴",
+                ingreso: "27-08-25", alta: "2025-09-02", medico: "Dra. Clarissa Botello",
+                diagnostico: "Úlcera por presión grado 4.",
+                evolucion: "Procedimientos: Limpieza y debridamiento + colocación de VAC (28-8), recambio (31-8). Dieta blanda diabética, albumina IV, seguimiento con VAC.",
+                recomendaciones: ["Mantener recambios de VAC y antimicrobianos IV, ajustando duración según evolución.","Evaluar respuesta clínica estrecha en paciente frágil.","Enlazar con cuidados paliativos para planificación integral."]
+            },
+            {
+                nombre: "Azael Samaniego Pimentel", edad: 70, emoji: "👴",
+                ingreso: "03-09-25", alta: "2025-09-05", medico: "Dr. Ascanio Castillo",
+                diagnostico: "Epistaxis severa.",
+                evolucion: "Procedimientos: Endoscopía nasal con control de sangrado (03-09). Vigilancia postquirúrgica, transfusión según necesidad.",
+                recomendaciones: ["Manejo quirúrgico adecuado con hemostasia local.","Vigilar estrechamente por sangrado activo.","Controlar descensos de hemoglobina de forma oportuna."]
+            },
+            {
+                nombre: "Nidia Cedeño Oliver", edad: 92, emoji: "👵",
+                ingreso: "02-09-25", alta: "2025-09-05", medico: "Dra. Clarissa Botello",
+                diagnostico: "Úlceras de miembros inferiores + estrechez arterial.",
+                evolucion: "Comorbilidades: demencia y fragilidad. Procedimientos: Arteriografía (04-09). Antibióticos IV (Ertapenem), dieta blanda, cambios posturales estrictos.",
+                recomendaciones: ["Continuar antibióticos y cambios posturales.","Integrar valoración geriátrica.","Mantener seguimiento estrecho para manejo integral."]
+            }
+        ];
+
+        // --- LÓGICA DE LA APLICACIÓN ---
+
+        // Elementos del DOM
+        const container = document.getElementById('patient-cards-container');
+        const searchInput = document.getElementById('searchInput');
+
+        // Función para calcular los días de estancia
+        const calculateStay = (ingresoStr, altaStr) => {
+            if (!ingresoStr || !altaStr) return 'N/A';
+            
+            // Parsear fecha de ingreso (DD-MM-YY)
+            const [ingresoDay, ingresoMonth, ingresoYear] = ingresoStr.split('-').map(Number);
+            const dateIngreso = new Date(`20${ingresoYear}`, ingresoMonth - 1, ingresoDay);
+
+            // Parsear fecha de alta (YYYY-MM-DD)
+            const dateAlta = new Date(altaStr);
+            dateAlta.setMinutes(dateAlta.getMinutes() + dateAlta.getTimezoneOffset()); // Ajustar a UTC
+
+            if (isNaN(dateIngreso) || isNaN(dateAlta)) return 'Error';
+
+            const diffTime = Math.abs(dateAlta - dateIngreso);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            return diffDays === 0 ? 1 : diffDays;
+        };
+        
+        // Función para renderizar las tarjetas de los pacientes
+        const renderCards = (patients) => {
+            container.innerHTML = ''; // Limpiar el contenedor antes de renderizar
+            
+            if (patients.length === 0) {
+                container.innerHTML = '<p class="no-results">No se encontraron pacientes que coincidan con la búsqueda.</p>';
+                return;
+            }
+
+            patients.forEach(patient => {
+                const card = document.createElement('article');
+                card.className = 'patient-card';
+                
+                const altaFormatted = new Date(patient.alta).toLocaleDateString('es-ES', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+                const ingresoFormatted = patient.ingreso.replace(/-/g, '/');
+
+                let estanciaHTML;
+                if (patient.nombre === "Alicia Russo Beitia Ibáñez") {
+                    estanciaHTML = `<span class="days-stay"><strong>Estancia:</strong> Varios Ingresos</span>`;
+                } else {
+                    const diasEstancia = calculateStay(patient.ingreso, patient.alta);
+                    estanciaHTML = `<span class="days-stay"><strong>Estancia:</strong> ${diasEstancia} días</span>`;
+                }
+
+                const recomendacionesHTML = patient.recomendaciones.map(rec => `<li>${rec}</li>`).join('');
+
+                card.innerHTML = `
+                    <div class="patient-card-header">
+                        <h2>${patient.emoji} ${patient.nombre}</h2>
+                        <span>${patient.edad} años</span>
+                        <div class="stay-details">
+                            <span><strong>Ingreso:</strong> ${ingresoFormatted}</span>
+                            <span><strong>Alta:</strong> ${altaFormatted}</span>
+                            ${estanciaHTML}
+                        </div>
+                    </div>
+                    <div class="patient-card-body">
+                        <p><strong>Médico:</strong> ${patient.medico}</p>
+                        <h4>Diagnóstico Principal</h4>
+                        <p>${patient.diagnostico}</p>
+                        <h4>Evolución y Procedimientos</h4>
+                        <p>${patient.evolucion}</p>
+                        <h4>🔎 Recomendaciones Agile Care</h4>
+                        <ul>${recomendacionesHTML}</ul>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        };
+
+        // Event listener para la barra de búsqueda en tiempo real
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            const filteredPatients = patientsData.filter(patient => {
+                const fullText = `
+                    ${patient.nombre} 
+                    ${patient.diagnostico} 
+                    ${patient.medico} 
+                    ${patient.evolucion} 
+                    ${patient.recomendaciones.join(' ')}
+                `.toLowerCase();
+                
+                return fullText.includes(searchTerm);
+            });
+            
+            renderCards(filteredPatients);
+        });
+
+        // Renderizar todas las tarjetas al cargar la página inicialmente
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCards(patientsData);
+        });
+
+    </script>
+</body>
+</html>
+
